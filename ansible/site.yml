@@ -1,0 +1,23 @@
+- name: Deploy database
+  hosts: tier_database
+  become: true
+  vars:
+    pern_tier: database
+  roles:
+    - pern
+
+- name: Deploy api
+  hosts: tier_api
+  become: true
+  vars:
+    pern_tier: api
+  roles:
+    - pern
+
+- name: Deploy web
+  hosts: tier_web
+  become: true
+  vars:
+    pern_tier: web
+  roles:
+    - pern

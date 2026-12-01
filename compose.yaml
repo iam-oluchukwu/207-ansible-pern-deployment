@@ -1,0 +1,33 @@
+services:
+  database:
+    build: app/database
+    environment:
+      POSTGRES_DB: todos
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: local-demo-only
+    volumes:
+      - todo-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo -d todos"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+  api:
+    build: app/api
+    environment:
+      PGHOST: database
+      PGUSER: todo
+      PGDATABASE: todos
+      PGPASSWORD: local-demo-only
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    build: app/web
+    environment:
+      API_HOST: api
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:3000:80"
+volumes:
+  todo-data:

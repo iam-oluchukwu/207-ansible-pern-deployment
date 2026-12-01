@@ -1,0 +1,47 @@
+- name: Copy project image context
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../app/{{ pern_tier }}/"
+    dest: "/opt/pern/{{ pern_tier }}/"
+    mode: preserve
+  register: image_context
+  when: pern_registry is not defined
+
+- name: Build image on the worker
+  community.docker.docker_image:
+    name: "pern-{{ pern_tier }}:course"
+    source: build
+    force_source: "{{ image_context.changed }}"
+    build:
+      path: "/opt/pern/{{ pern_tier }}"
+  when: pern_registry is not defined
+
+- name: Pull private ECR image
+  when: pern_registry is defined
+  block:
+    - name: Obtain temporary ECR login password on controller
+      ansible.builtin.command: "aws ecr get-login-password --region {{ pern_aws_region }}"
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      register: ecr_password
+      no_log: true
+    - name: Log in to ECR
+      community.docker.docker_login:
+        registry_url: "{{ pern_registry }}"
+        username: AWS
+        password: "{{ ecr_password.stdout }}"
+      no_log: true
+    - name: Pull the selected image
+      community.docker.docker_image:
+        name: "{{ pern_registry }}/pern-{{ pern_tier }}:{{ pern_image_tag }}"
+        source: pull
+        force_source: true
+  always:
+    - name: Remove temporary ECR login from worker
+      community.docker.docker_login:
+        registry_url: "{{ pern_registry }}"
+        state: absent
+
+- name: Select container image
+  ansible.builtin.set_fact:
+    pern_image: "{{ (pern_registry ~ '/') if pern_registry is defined else '' }}pern-{{ pern_tier }}:{{ pern_image_tag | default('course') }}"

@@ -1,0 +1,7 @@
+- name: Deploy web
+  hosts: tier_web
+  become: true
+  vars:
+    pern_tier: web
+  tasks:
+    - ansible.builtin.import_tasks: roles/pern/tasks/web.yml

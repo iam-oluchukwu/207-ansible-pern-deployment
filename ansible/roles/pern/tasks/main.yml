@@ -1,0 +1,2 @@
+- name: Load tasks for this tier
+  ansible.builtin.include_tasks: "{{ pern_tier }}.yml"

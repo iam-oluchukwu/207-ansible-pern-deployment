@@ -1,0 +1,7 @@
+- name: Deploy database
+  hosts: tier_database
+  become: true
+  vars:
+    pern_tier: database
+  tasks:
+    - ansible.builtin.import_tasks: roles/pern/tasks/database.yml

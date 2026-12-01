@@ -1,0 +1,23 @@
+- name: Deploy database
+  hosts: tier_database
+  become: true
+  vars:
+    pern_tier: database
+  tasks:
+    - ansible.builtin.import_tasks: roles/pern/tasks/database.yml
+
+- name: Deploy api
+  hosts: tier_api
+  become: true
+  vars:
+    pern_tier: api
+  tasks:
+    - ansible.builtin.import_tasks: roles/pern/tasks/api.yml
+
+- name: Deploy web
+  hosts: tier_web
+  become: true
+  vars:
+    pern_tier: web
+  tasks:
+    - ansible.builtin.import_tasks: roles/pern/tasks/web.yml

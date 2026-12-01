@@ -1,0 +1,21 @@
+- ansible.builtin.import_tasks: setup.yml
+- ansible.builtin.import_tasks: image.yml
+- name: Run the Todo API
+  community.docker.docker_container:
+    name: pern-api
+    image: "{{ pern_image }}"
+    restart_policy: unless-stopped
+    published_ports: ["5000:5000"]
+    env:
+      PGHOST: "{{ hostvars[groups.tier_database[0]].private_ip_address }}"
+      PGDATABASE: todos
+      PGUSER: todo
+      PGPASSWORD: "{{ pern_db_password }}"
+  no_log: true
+- name: Wait for the API and database connection
+  ansible.builtin.uri:
+    url: http://127.0.0.1:5000/health
+  register: api_ready
+  until: api_ready.status | default(0) == 200
+  retries: 15
+  delay: 4

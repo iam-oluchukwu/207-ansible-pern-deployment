@@ -1,0 +1,17 @@
+- ansible.builtin.import_tasks: setup.yml
+- ansible.builtin.import_tasks: image.yml
+- name: Run the React web container
+  community.docker.docker_container:
+    name: pern-web
+    image: "{{ pern_image }}"
+    restart_policy: unless-stopped
+    published_ports: ["3000:80"]
+    env:
+      API_HOST: "{{ hostvars[groups.tier_api[0]].private_ip_address }}"
+- name: Wait for web-to-API connectivity
+  ansible.builtin.uri:
+    url: http://127.0.0.1:3000/api/health
+  register: web_ready
+  until: web_ready.status | default(0) == 200
+  retries: 15
+  delay: 4

@@ -1,0 +1,6 @@
+.env
+*.pem
+vault.yml
+*.tfstate*
+.terraform/
+node_modules/

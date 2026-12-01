@@ -1,0 +1,10 @@
+plugin: amazon.aws.aws_ec2
+filters:
+  instance-state-name: running
+  "tag:Project": pern-lab
+  "tag:Tier": [database, api, web]
+keyed_groups:
+  - key: tags.Tier
+    prefix: tier
+compose:
+  ansible_host: public_ip_address

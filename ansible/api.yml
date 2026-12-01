@@ -1,0 +1,7 @@
+- name: Deploy api
+  hosts: tier_api
+  become: true
+  vars:
+    pern_tier: api
+  tasks:
+    - ansible.builtin.import_tasks: roles/pern/tasks/api.yml

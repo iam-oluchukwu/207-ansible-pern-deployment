@@ -1,0 +1,23 @@
+- ansible.builtin.import_tasks: setup.yml
+- ansible.builtin.import_tasks: image.yml
+- name: Run PostgreSQL
+  community.docker.docker_container:
+    name: pern-database
+    image: "{{ pern_image }}"
+    restart_policy: unless-stopped
+    published_ports: ["5432:5432"]
+    volumes: ["pern-pgdata:/var/lib/postgresql/data"]
+    env:
+      POSTGRES_DB: todos
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: "{{ pern_db_password }}"
+  no_log: true
+- name: Wait for PostgreSQL
+  community.docker.docker_container_exec:
+    container: pern-database
+    argv: [pg_isready, "-h", "127.0.0.1", "-U", todo, "-d", todos]
+  register: database_ready
+  until: database_ready.rc == 0
+  retries: 15
+  delay: 4
+  changed_when: false
